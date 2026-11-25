@@ -1,0 +1,7 @@
+*.pdf
+*.class
+bin/
+lib/
+.DS_Store
+.vscode/
+.idea/
