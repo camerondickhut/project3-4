@@ -3,6 +3,12 @@ package src.hospital.model;
 import java.time.LocalDate;
 import java.util.Objects;
 
+/*
+ * Class: Person
+ * Description: abstract base class for anyone in the hospital (patients and
+ * doctors). Stores identity (name, age, date of birth), which together are
+ * unique, and provides compareIdentity so subclasses can be ordered in a B-Tree.
+ */
 public abstract class Person {
     private final String name;
     private final int age;

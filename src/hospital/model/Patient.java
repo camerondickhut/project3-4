@@ -3,6 +3,13 @@ package src.hospital.model;
 import java.time.LocalDate;
 import java.util.Comparator;
 
+/*
+ * Class: Patient
+ * Description: a patient in the hospital simulation. Tracks condition level
+ * (0 healthy, 10 critical), arrival time, and status. A waiting patient's
+ * condition worsens by 1 every timeLimit ticks. Ordered by identity for the
+ * B-Tree (compareTo) and by condition/arrival for the waiting queue (PRIORITY).
+ */
 public class Patient extends Person implements Comparable<Patient> {
     private int conditionLevel;
     private final int arrivalTime;

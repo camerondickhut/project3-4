@@ -2,6 +2,13 @@ package src.hospital.model;
 
 import java.time.LocalDate;
 
+/*
+ * Class: Doctor
+ * Description: a doctor in the hospital simulation. Has a skill level (1-5)
+ * and a shift (start/end hour, overnight shifts allowed). Treats one patient
+ * at a time; treatment takes longer for sicker patients and less time for
+ * more skilled doctors. Ordered by identity for the B-Tree (compareTo).
+ */
 public class Doctor extends Person implements Comparable<Doctor> {
     private final int skillLevel; // 1-5, higher is faster
     private final int shiftStartHour; // 0-23
