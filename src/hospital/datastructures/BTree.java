@@ -1,5 +1,8 @@
 package src.hospital.datastructures;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /*
  * Class: 
  */
@@ -155,6 +158,45 @@ public class BTree<T extends Comparable<T>> {
             }
             // continue insertion with child
             insertNonFull(node.children[keyIndex], key);
+        }
+    }
+
+    /*
+     * Function: returns the root node of the B-Tree, used to draw the tree
+     * Input: none
+     * Output: BTreeNode<T> - the root node (never null, may have 0 keys)
+     */
+    public BTreeNode<T> getRoot() {
+        return root;
+    }
+
+    /*
+     * Function: returns every key in the B-Tree in sorted order
+     * Input: none
+     * Output: List<T> - all keys, smallest to largest
+     */
+    public List<T> inOrder() {
+        List<T> result = new ArrayList<>();
+        inOrder(root, result);
+        return result;
+    }
+
+    /*
+     * Function: recursively adds the keys of a subtree to a list in sorted order,
+     * visiting each child before the key to its right
+     * Input: BTreeNode<T> node - the root of the subtree to visit
+     * List<T> sortedKeys - the list keys are added to
+     * Output: none
+     */
+    private void inOrder(BTreeNode<T> node, List<T> result) {
+        for (int keyIndex = 0; keyIndex < node.getNumberOfKeys(); keyIndex++) {
+            if (!node.isLeaf()) {
+                inOrder(node.children[keyIndex], result);
+            }
+            result.add(node.keys[keyIndex]);
+        }
+        if (!node.isLeaf()) {
+            inOrder(node.children[node.getNumberOfKeys()], result);
         }
     }
 }
