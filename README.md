@@ -175,11 +175,6 @@ patients are kept separately in `Stats`.
 
 ### Addition 2 — Indexed priority queue (`src/indexed_pq.{h,cpp}`)
 
-> **Status note — delete this line once Tsion's implementation is merged.**
-> `src/indexed_pq.cpp` currently holds a clearly-marked placeholder (a sorted
-> vector, O(n) per operation) so that the rest of the simulation builds and
-> runs. The interface in `indexed_pq.h` is final; only the bodies change.
-
 A binary max-heap of waiting patients plus an `unordered_map` from a patient's
 key to their slot in the heap, so a specific patient can be found without a
 scan. `increaseKey` sifts a deteriorating patient up; `remove` takes an
