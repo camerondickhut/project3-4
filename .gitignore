@@ -1,7 +1,19 @@
-*.pdf
+# build products
+build/
+hospital
+btree_test
+*.o
 *.class
 bin/
 lib/
+
+# editor / OS noise
 .DS_Store
 .vscode/
 .idea/
+
+# LaTeX intermediates, but keep the UML output
+*.aux
+*.log
+*.pdf
+!docs/uml.pdf

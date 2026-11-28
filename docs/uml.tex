@@ -1,0 +1,301 @@
+% UML class diagram for CS 201 Project #3/#4 - Nota Hospital Simulation.
+% Build: tectonic docs/uml.tex   (produces docs/uml.pdf)
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{shapes.multipart, shapes.misc, arrows.meta, positioning, calc}
+
+\tikzset{
+  umlclass/.style={rectangle split, rectangle split parts=3, draw, fill=white,
+    font=\scriptsize\sffamily, align=left, inner xsep=4pt, inner ysep=2.5pt,
+    rectangle split part align={center, left, left}},
+  new/.style={umlclass, fill=blue!6, very thick},
+  simple/.style={rectangle, draw, fill=white, font=\scriptsize\sffamily,
+    align=left, inner sep=4pt},
+  newsimple/.style={simple, fill=blue!6, very thick},
+  tparam/.style={draw, dashed, fill=white, font=\scriptsize\sffamily,
+    inner sep=2pt, minimum width=5mm},
+  inherit/.style={-{Triangle[open, length=3.2mm, width=3.2mm]}, thick},
+  compose/.style={{Diamond[length=3.2mm, width=2.2mm]}-{Straight Barb[length=2mm]}, thick},
+  assoc/.style={-{Straight Barb[length=2mm]}},
+  depend/.style={dashed, -{Straight Barb[length=2.2mm]}},
+  lbl/.style={font=\tiny\sffamily, inner sep=1.5pt},
+  note/.style={chamfered rectangle, chamfered rectangle corners=north east,
+    chamfered rectangle xsep=6pt, draw, fill=yellow!10, font=\scriptsize\sffamily,
+    align=left, inner sep=4pt},
+}
+\newcommand{\tp}[2]{\node[tparam] at ($(#1.north east)+(-2mm,0.5mm)$) {#2};}
+
+\begin{document}
+\begin{tikzpicture}[node distance=8mm]
+
+% ---------------------------------------------------------- row 1: identity
+\node[simple, anchor=north west] (KEY) at (0,0) {
+  \textbf{PersonKey} \textit{(struct)}\\[1pt]
+  + name: string\\
+  + age: int\\
+  + dob: string\\
+  + operator<, operator==\\
+  + label(): string};
+
+\node[umlclass, anchor=north west] (PERSON) at (4.6,0) {
+  \textbf{Person}
+  \nodepart{second}
+  \# key\_: PersonKey
+  \nodepart{third}
+  + key(): const PersonKey\&\\
+  + name(): const string\&\\
+  + age(): int\\
+  + dob(): const string\&};
+
+\node[simple, anchor=north west] (ENUM) at (9.0,0) {
+  \textbf{$\ll$enum$\gg$ PatientStatus}\\[1pt]
+  Waiting\\
+  BeingSeen\\
+  Discharged};
+
+\node[simple, anchor=north west] (HASH) at (12.4,0) {
+  \textbf{PersonKeyHash} \textit{(struct)}\\[1pt]
+  + operator()(PersonKey): size\_t};
+
+% ---------------------------------------------------------- row 2: records
+\node[umlclass, anchor=north west] (PATIENT) at (2.6,-3.5) {
+  \textbf{Patient}
+  \nodepart{second}
+  - arrivalTick\_: int\\
+  - condition\_: int\\
+  - arrivalCondition\_: int\\
+  - worsenInterval\_: int\\
+  - seenTick\_, dischargeTick\_: int\\
+  - becameCritical\_: bool\\
+  - status\_: PatientStatus\\
+  - doctorName\_: string
+  \nodepart{third}
+  + setCondition(level: int): void\\
+  + nextWorsenDelay(): int\\
+  + waitTicks(): int\\
+  + status(), setStatus()\\
+  + becameCritical(): bool};
+
+\node[umlclass, anchor=north west] (DOCTOR) at (7.8,-3.5) {
+  \textbf{Doctor}
+  \nodepart{second}
+  - skill\_: int\\
+  - shiftStart\_, shiftEnd\_: int\\
+  - nextFreeTick\_: int\\
+  - busy\_: bool\\
+  - currentPatient\_: PersonKey
+  \nodepart{third}
+  + onShiftAt(tick: int): bool\\
+  + treatmentTicks(cond: int): int\\
+  + nextFreeTick(), setNextFreeTick()\\
+  + busy(), setBusy()\\
+  + currentPatient()};
+
+% ---------------------------------------------------------- row 3: structures
+\node[umlclass, anchor=north west] (BTREE) at (0,-8.4) {
+  \textbf{BTree<T>}
+  \nodepart{second}
+  - t\_: int\\
+  - root\_: Node*\\
+  - count\_: int
+  \nodepart{third}
+  + insert(key: const T\&): bool\\
+  + search(key: const T\&): T*\\
+  + contains(key: const T\&): bool\\
+  \textbf{+ remove(key: const T\&): bool}\\
+  + validate(): bool\\
+  + inOrder(): vector<T>\\
+  - splitChild(), insertNonFull()\\
+  \textbf{- removeFrom(), fill()}\\
+  \textbf{- borrowFromPrev/Next()}\\
+  \textbf{- mergeChildren()}};
+\tp{BTREE}{T}
+
+\node[simple, anchor=north west] (NODE) at (0,-13.6) {
+  \textbf{BTree<T>::Node} \textit{(struct)}\\[1pt]
+  + leaf: bool\\
+  + keys: vector<T>\\
+  + children: vector<Node*>};
+
+\node[new, anchor=north west] (IPQ) at (4.0,-8.4) {
+  \textbf{IndexedPQ} \hfill {\tiny Addition 2}
+  \nodepart{second}
+  - heap\_: vector<Patient*>\\
+  - index\_: unordered\_map\\
+  \hspace{4mm}<PersonKey, size\_t,\\
+  \hspace{4mm}~PersonKeyHash>
+  \nodepart{third}
+  + push(p: Patient*): void\\
+  + top(): Patient*\\
+  + pop(): Patient*\\
+  + increaseKey(p, level): void\\
+  + remove(p: Patient*): bool\\
+  + contains(p): bool\\
+  + snapshot(): vector<Patient*>\\
+  + higherPriority(a, b): bool\\
+  - siftUp(), siftDown()\\
+  - swapNodes()};
+
+\node[new, anchor=north west] (EQ) at (8.4,-8.4) {
+  \textbf{EventQueue} \hfill {\tiny Addition 3}
+  \nodepart{second}
+  - heap\_: priority\_queue<SimEvent>\\
+  - nextSeq\_: long
+  \nodepart{third}
+  + schedule(tick, type, subj): void\\
+  + pop(): SimEvent\\
+  + dueAt(tick: int): bool\\
+  + nextTick(): int\\
+  + empty(), size()};
+
+\node[newsimple, anchor=north west] (EVT) at (8.4,-11.6) {
+  \textbf{SimEvent} \textit{(struct)}\\[1pt]
+  + tick: int\\
+  + seq: long\\
+  + type: EventType\\
+  + subject: PersonKey};
+
+\node[newsimple, anchor=north west] (ETYPE) at (8.4,-14.1) {
+  \textbf{$\ll$enum$\gg$ EventType}\\[1pt]
+  Arrival, ConditionWorsens,\\
+  TreatmentDone,\\
+  ShiftStart, ShiftEnd};
+
+\node[new, anchor=north west] (SCHED) at (12.6,-8.4) {
+  \textbf{DoctorScheduler} \hfill {\tiny Addition 3}
+  \nodepart{second}
+  - heap\_: priority\_queue<Entry>
+  \nodepart{third}
+  + makeAvailable(d, tick): void\\
+  + takeNextFree(tick): Doctor*\\
+  + pending(): size\_t};
+
+\node[newsimple, anchor=north west] (ENTRY) at (12.6,-10.9) {
+  \textbf{DoctorScheduler::Entry}\\[1pt]
+  + freeAt: int\\
+  + skill: int\\
+  + doctor: Doctor*};
+
+% ---------------------------------------------------------- row 4: simulation
+\node[umlclass, anchor=north west] (HOSP) at (3.4,-16.4) {
+  \textbf{Hospital}
+  \nodepart{second}
+  - tick\_: int\\
+  - patientStore\_: deque<Patient>\\
+  - doctorStore\_: deque<Doctor>\\
+  - patientTree\_: BTree<PatientRef>\\
+  - doctorTree\_: BTree<DoctorRef>\\
+  - triage\_: IndexedPQ\\
+  - events\_: EventQueue\\
+  - scheduler\_: DoctorScheduler\\
+  - stats\_: Stats\\
+  - log\_: deque<string>
+  \nodepart{third}
+  + addPatient(p: const Patient\&): void\\
+  + addDoctor(d: const Doctor\&): void\\
+  + start(): void\\
+  + stepTick(): void\\
+  \textbf{+ skipToNextEvent(): void}\\
+  + findPatients(q: string): vector<const Patient*>\\
+  + findDoctors(q: string): vector<const Doctor*>\\
+  + inTreatment(), doctors(), stats(), log()\\
+  + activePatientCount(): int\\
+  + clockString(): string\\
+  - processDue(): void\\
+  - handleArrival/Worsens/TreatmentDone()\\
+  - handleShiftStart/ShiftEnd()\\
+  - assignDoctors(): void};
+
+\node[simple, anchor=north west] (REFS) at (0,-16.4) {
+  \textbf{PatientRef} \textit{(struct)}\\[1pt]
+  + key: PersonKey\\
+  + ptr: Patient*\\[4pt]
+  \textbf{DoctorRef} \textit{(struct)}\\[1pt]
+  + key: PersonKey\\
+  + ptr: Doctor*};
+
+\node[simple, anchor=north west] (STATS) at (0,-19.6) {
+  \textbf{Stats} \textit{(struct)}\\[1pt]
+  + waiting, beingSeen: int\\
+  + discharged: int\\
+  \textbf{+ becameCritical: int}\\
+  + waitSum[11]: long\\
+  + waitCount[11]: int\\
+  + averageWait(cond): double};
+
+% ---------------------------------------------------------- row 5: interface
+\node[simple, anchor=north west] (REND) at (11.0,-16.4) {
+  \textbf{Renderer}\\[1pt]
+  - font\_: sf::Font\\[2pt]
+  + load(): bool\\
+  + text(w, s, x, y, size, color)\\
+  + box(w, x, y, width, height, ...)};
+
+\node[simple, anchor=north west] (VIEWS) at (11.0,-19.0) {
+  \textbf{views} \textit{(free functions)}\\[1pt]
+  + drawChrome(...)\\
+  + drawHospitalView(...)\\
+  + drawLookupView(...)\\
+  \textbf{+ drawTimelineView(...)} {\tiny Addition 4}\\
+  \textbf{+ drawStatsView(...)} {\tiny Addition 4}\\
+  + conditionColor(cond): sf::Color\\[3pt]
+  \textbf{$\ll$enum$\gg$ Screen}: Hospital,\\
+  Lookup, \textbf{Timeline}, \textbf{Stats}};
+
+\node[simple, anchor=north west] (MAIN) at (11.0,-24.9) {
+  \textbf{main.cpp}\\[1pt]
+  + main(argc, argv): int\\
+  - runHeadless(h, ticks): int};
+
+\node[simple, anchor=north west] (LOADER) at (6.2,-24.9) {
+  \textbf{data\_loader} \textit{(free functions)}\\[1pt]
+  + loadPatients(path, hospital): int\\
+  + loadDoctors(path, hospital): int};
+
+% ---------------------------------------------------------- relationships
+\draw[inherit] (PATIENT.north) -- ++(0,0.5) -| (PERSON.south);
+\draw[inherit] (DOCTOR.north) -- ++(0,0.5) -| (PERSON.south);
+\draw[compose] (PERSON.west) -- node[lbl, above] {1} (KEY.east);
+\draw[assoc] (PATIENT.east) -- node[lbl, above] {status} (ENUM.south west);
+
+\draw[compose] (BTREE.south) -- node[lbl, right] {1..*} (NODE.north);
+\draw[compose] (EQ.south) -- node[lbl, right] {*} (EVT.north);
+\draw[assoc] (EVT.south) -- node[lbl, right] {} (ETYPE.north);
+\draw[compose] (SCHED.south) -- node[lbl, right] {*} (ENTRY.north);
+
+\draw[compose] (HOSP.north west) -- node[lbl, left] {2} (BTREE.south east);
+\draw[compose] (HOSP.north) -- node[lbl, right] {1} (IPQ.south);
+\draw[compose] (HOSP.north east) -- node[lbl, right] {1} (EQ.south west);
+\draw[compose] (HOSP.east) -- node[lbl, above] {1} (SCHED.south);
+\draw[compose] (HOSP.west) -- node[lbl, above] {*} (REFS.east);
+\draw[compose] (HOSP.south west) -- node[lbl, below] {1} (STATS.north east);
+\draw[assoc] (IPQ.south) -- node[lbl, left] {*} (PATIENT.east);
+\draw[assoc] (SCHED.west) to[out=180, in=0] node[lbl, above] {*} (DOCTOR.east);
+
+\draw[depend] (VIEWS.west) -- node[lbl, above] {reads} (HOSP.east);
+\draw[depend] (VIEWS.north) -- (REND.south);
+\draw[depend] (MAIN.north) -- (VIEWS.south);
+\draw[depend] (MAIN.west) -- (LOADER.east);
+\draw[depend] (LOADER.north) -- node[lbl, right] {fills} (HOSP.south east);
+
+% ---------------------------------------------------------- legend
+\node[note, anchor=north west] (LEG) at (15.4,-16.4) {
+  \textbf{Legend}\\[2pt]
+  Shaded, bold-bordered boxes and\\
+  bold members are new in Project 4.\\[4pt]
+  Addition 1: BTree::remove + helpers\\
+  Addition 2: IndexedPQ\\
+  Addition 3: EventQueue, SimEvent,\\
+  \hspace{4mm}EventType, DoctorScheduler\\
+  Addition 4: drawTimelineView,\\
+  \hspace{4mm}drawStatsView\\[4pt]
+  $\blacklozenge$\!--- composition\quad
+  $\rightarrow$ association\\
+  $\vartriangle$\!--- inheritance\quad
+  $\dashrightarrow$ dependency};
+
+\end{tikzpicture}
+\end{document}
